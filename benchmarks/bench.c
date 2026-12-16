@@ -18,6 +18,11 @@ static float rnd(void) {
     return ((state >> 8) & 0xFFFFFF) / (float)0xFFFFFF * 2.0f - 1.0f;
 }
 
+static uint8_t rnd_byte(void) {
+    state = state * 1664525u + 1013904223u;
+    return (uint8_t)(state >> 24);
+}
+
 typedef void (*rms_fn)(const float *, const float *, float *, int, float);
 typedef void (*rope_fn)(float *, const float *, const float *, int);
 typedef void (*gemv_fn)(const uint8_t *, const float *, const float *, float *, int, int, int);
@@ -103,7 +108,7 @@ int main(int argc, char **argv) {
     float *scales = malloc(sizeof(float) * rows * (cols / group));
     float *vec = malloc(sizeof(float) * cols);
     float *y = malloc(sizeof(float) * rows);
-    for (size_t i = 0; i < (size_t)rows * cols / 2; i++) weights[i] = (uint8_t)(state >> 8);
+    for (size_t i = 0; i < (size_t)rows * cols / 2; i++) weights[i] = rnd_byte();
     for (int i = 0; i < rows * (cols / group); i++) scales[i] = 0.001f + fabsf(rnd()) * 0.02f;
     for (int i = 0; i < cols; i++) vec[i] = rnd();
 

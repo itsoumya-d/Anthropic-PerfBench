@@ -148,6 +148,7 @@ void int4_gemv_unrolled(const uint8_t *weights, const float *scales, const float
     int groups = cols / group_size;
     for (int r = 0; r < rows; r++) {
         float acc0 = 0, acc1 = 0, acc2 = 0, acc3 = 0;
+        float row_sum = 0.0f;
         const uint8_t *row = weights + (size_t)r * row_bytes;
         const float *row_scales = scales + (size_t)r * groups;
         for (int g = 0; g < groups; g++) {
@@ -164,17 +165,22 @@ void int4_gemv_unrolled(const uint8_t *weights, const float *scales, const float
                 acc2 += nibble_value(b2, (k + 2) & 1) * x[k + 2];
                 acc3 += nibble_value(b3, (k + 3) & 1) * x[k + 3];
             }
-            y[r] += 0; /* keep the row alive for clarity */
             acc0 *= scale; acc1 *= scale; acc2 *= scale; acc3 *= scale;
-            y[r] = (g == 0 ? 0.0f : y[r]) + acc0 + acc1 + acc2 + acc3;
+            row_sum = row_sum + acc0 + acc1 + acc2 + acc3;
             acc0 = acc1 = acc2 = acc3 = 0.0f;
         }
+        y[r] = row_sum;
     }
 }
 
 void int4_gemv_neon(const uint8_t *weights, const float *scales, const float *x, float *y,
                     int rows, int cols, int group_size) {
 #if defined(USE_NEON)
+    /* The vector path loads 16 packed bytes (32 weights) per group. */
+    if (group_size != 32 || cols % 32 != 0) {
+        int4_gemv_unrolled(weights, scales, x, y, rows, cols, group_size);
+        return;
+    }
     int row_bytes = cols / 2;
     int groups = cols / group_size;
     const uint8x16_t mask = vdupq_n_u8(0x0F);
