@@ -1,0 +1,14 @@
+{
+  "copy_bandwidth_gbps": 14.802,
+  "records": [
+    {"kernel": "rmsnorm_residual", "variant": "scalar", "ms": 4.033707, "flops": 20971520, "bytes": 83886080, "gflops": 5.199, "gbps": 20.796},
+    {"kernel": "rmsnorm_residual", "variant": "unrolled", "ms": 2.908316, "flops": 20971520, "bytes": 83886080, "gflops": 7.211, "gbps": 28.844},
+    {"kernel": "rmsnorm_residual", "variant": "neon", "ms": 2.912393, "flops": 20971520, "bytes": 83886080, "gflops": 7.201, "gbps": 28.803},
+    {"kernel": "rope", "variant": "scalar", "ms": 1.150544, "flops": 16777216, "bytes": 50331648, "gflops": 14.582, "gbps": 43.746},
+    {"kernel": "rope", "variant": "unrolled", "ms": 1.464421, "flops": 16777216, "bytes": 50331648, "gflops": 11.457, "gbps": 34.370},
+    {"kernel": "rope", "variant": "neon", "ms": 1.480474, "flops": 16777216, "bytes": 50331648, "gflops": 11.332, "gbps": 33.997},
+    {"kernel": "int4_gemv", "variant": "scalar", "ms": 78.981095, "flops": 33554432, "bytes": 10518528, "gflops": 0.425, "gbps": 0.133},
+    {"kernel": "int4_gemv", "variant": "unrolled", "ms": 68.854932, "flops": 33554432, "bytes": 10518528, "gflops": 0.487, "gbps": 0.153},
+    {"kernel": "int4_gemv", "variant": "neon", "ms": 68.752825, "flops": 33554432, "bytes": 10518528, "gflops": 0.488, "gbps": 0.153}
+  ]
+}
