@@ -100,6 +100,18 @@ int main(void) {
     int4_gemv_neon(weights, scales, vec, y, rows, cols, group);
     for (int i = 0; i < rows; i++) if (!close_enough(y[i], y_ref[i], 2e-3f)) { printf("gemv neon mismatch at %d: %f vs %f\n", i, y[i], y_ref[i]); return 1; }
 
+    /* group_size 64: the NEON path only vectorizes group 32 and must fall back
+     * instead of reading the wrong scales. */
+    const int group64 = 64;
+    float *scales64 = malloc(sizeof(float) * rows * (cols / group64));
+    for (int i = 0; i < rows * (cols / group64); i++) scales64[i] = 0.001f + fabsf(rnd()) * 0.01f;
+    int4_gemv_scalar(weights, scales64, vec, y_ref, rows, cols, group64);
+    int4_gemv_unrolled(weights, scales64, vec, y, rows, cols, group64);
+    for (int i = 0; i < rows; i++) if (!close_enough(y[i], y_ref[i], 1e-3f)) { printf("gemv unrolled group64 mismatch at %d\n", i); return 1; }
+    int4_gemv_neon(weights, scales64, vec, y, rows, cols, group64);
+    for (int i = 0; i < rows; i++) if (!close_enough(y[i], y_ref[i], 2e-3f)) { printf("gemv neon group64 mismatch at %d\n", i); return 1; }
+    free(scales64);
+
     free(x); free(r); free(ref); free(out); free(rope); free(cos_t); free(sin_t);
     free(weights); free(scales); free(vec); free(y_ref); free(y);
     printf("PASS kernels\n");
